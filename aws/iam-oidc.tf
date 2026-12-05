@@ -26,7 +26,9 @@ data "aws_iam_policy_document" "tfc_assume_role" {
     condition {
       test = "StringLike"
       values = [
-        "organization:rokoucha:project:alicization:workspace:aws:run_phase:*"
+        # workspace 改名（aws → alicization-aws）の移行中は新旧両方を許可する
+        "organization:rokoucha:project:alicization:workspace:aws:run_phase:*",
+        "organization:rokoucha:project:alicization:workspace:alicization-aws:run_phase:*",
       ]
       variable = "app.terraform.io:sub"
     }
