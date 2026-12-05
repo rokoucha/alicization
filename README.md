@@ -26,6 +26,8 @@ workspace は他リポジトリの分も含めて、すべて `terraform-cloud/`
 3. provider の認証情報を用意する。workspace は `auto_apply` で作られるので、ここが抜けていると最初の push で run が失敗する
    - AWS: `aws/` でその workspace 専用の OIDC Role を作る（`sub` を `organization:rokoucha:project:<repo>:workspace:<workspace>:run_phase:*` で絞る）。そのうえで workspace の `variables` に `TFC_AWS_PROVIDER_AUTH` と `TFC_AWS_RUN_ROLE_ARN` を追加する
    - Cloudflare など: 権限を絞った token を作り、workspace の `variables` に追加する
+   - LAN 内の機器: workspace に `agent_pool = "materia"` を指定する。リモートランナーからは届かないので、materia の HCP Terraform agent（materia リポジトリの `system/tfc-agent`）で run する。agent token は state に残さないよう UI の agent pool 画面で発行し、1Password の項目に入れる
+   - 誤った push でデータを消しうる対象は `auto_apply = false` にして、apply を UI で確認する
 4. 2 の apply が終わってから、アプリのリポジトリの `working_directory` に次の内容で Terraform を置く。先にローカルで `terraform init` すると、VCS 連携のない空の workspace ができてしまう。Terraform のバージョンはこのリポジトリの `.terraform-version` に合わせる
 
 ```hcl
