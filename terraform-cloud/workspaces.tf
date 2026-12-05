@@ -77,6 +77,7 @@ locals {
 
   # try() は属性名の書き間違いを黙って既定値にしてしまうので、未知の属性は tfe_workspace の precondition で弾く
   workspace_attributes = ["repository", "terraform_version", "working_directory", "extra_trigger_patterns", "variables"]
+  variable_attributes  = ["category", "value", "sensitive", "ignore_value_changes"]
 
   workspace_settings = {
     for name, workspace in local.workspaces : name => {
@@ -135,6 +136,17 @@ resource "tfe_workspace" "this" {
     precondition {
       condition     = length(setsubtract(keys(local.workspaces[each.key]), local.workspace_attributes)) == 0
       error_message = "Unknown attributes in workspace ${each.key}: ${join(", ", setsubtract(keys(local.workspaces[each.key]), local.workspace_attributes))}"
+    }
+    precondition {
+      condition = alltrue([
+        for variable in values(try(local.workspaces[each.key].variables, {})) :
+        length(setsubtract(keys(variable), local.variable_attributes)) == 0
+      ])
+      error_message = "Unknown variable attributes in workspace ${each.key}. Allowed: ${join(", ", local.variable_attributes)}"
+    }
+    precondition {
+      condition     = can(regex("^[^/]+/[^/]+$", each.value.repository))
+      error_message = "repository of workspace ${each.key} must be <owner>/<name>: ${each.value.repository}"
     }
   }
 }
