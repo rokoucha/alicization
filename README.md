@@ -22,6 +22,7 @@ workspace は他リポジトリの分も含めて、すべて `terraform-cloud/`
 アプリのリポジトリで IaC を始めるときは、以下の手順で行う。
 
 1. Terraform Cloud の GitHub App の installation に、そのリポジトリへのアクセスを追加する
+   - リポジトリは SHA-1 形式であること。HCP Terraform は SHA-256 のリポジトリを取り込めない（`mismatched algorithms: client sha1; server sha256`）。形式は後から変えられないので、作るときに確認する
 2. `terraform-cloud/workspaces.tf` の `local.workspaces` に、`repository` と `working_directory` を指定した workspace を追加する（project は自動でリポジトリ名になる）
 3. provider の認証情報を用意する。workspace は `auto_apply` で作られるので、ここが抜けていると最初の push で run が失敗する
    - AWS: `aws/` でその workspace 専用の OIDC Role を作る（`sub` を `organization:rokoucha:project:<repo>:workspace:<workspace>:run_phase:*` で絞る）。そのうえで workspace の `variables` に `TFC_AWS_PROVIDER_AUTH` と `TFC_AWS_RUN_ROLE_ARN` を追加する
