@@ -14,6 +14,7 @@ locals {
   #     repository        = "rokoucha/myapp"
   #     working_directory = "infra"
   #   }
+  # LAN 内の機器を扱う workspace は agent_pool で自宅の HCP Terraform agent に run させる。
   workspaces = {
     alicization-aws = {
       working_directory = "aws"
@@ -70,10 +71,24 @@ locals {
         }
       }
     }
+    # TrueNAS (kalium) は LAN 内にあるので materia の agent で run する。
+    # push だけで dataset が destroy されないよう、apply は手動で確認する。
+    potash = {
+      repository        = "rokoucha/potash"
+      working_directory = ""
+      agent_pool        = "materia"
+      auto_apply        = false
+      variables = {
+        TRUENAS_API_KEY = {
+          category  = "env"
+          sensitive = true
+        }
+      }
+    }
   }
 
   # try() は属性名の書き間違いを黙って既定値にしてしまうので、未知の属性は tfe_workspace の precondition で弾く
-  workspace_attributes = ["repository", "terraform_version", "working_directory", "extra_trigger_patterns", "variables"]
+  workspace_attributes = ["repository", "terraform_version", "working_directory", "extra_trigger_patterns", "agent_pool", "auto_apply", "variables"]
   variable_attributes  = ["category", "value", "sensitive", "ignore_value_changes"]
 
   workspace_settings = {
@@ -81,6 +96,8 @@ locals {
       project           = element(split("/", try(workspace.repository, local.default_repository)), 1)
       repository        = try(workspace.repository, local.default_repository)
       terraform_version = try(workspace.terraform_version, local.default_terraform_version)
+      agent_pool        = try(workspace.agent_pool, null)
+      auto_apply        = try(workspace.auto_apply, true)
       working_directory = workspace.working_directory
       trigger_patterns = concat(
         [workspace.working_directory == "" ? "/**/*" : "/${workspace.working_directory}/**/*"],
@@ -121,7 +138,7 @@ resource "tfe_workspace" "this" {
   queue_all_runs    = false
   terraform_version = each.value.terraform_version
   working_directory = each.value.working_directory
-  auto_apply        = true
+  auto_apply        = each.value.auto_apply
   trigger_patterns  = each.value.trigger_patterns
 
   vcs_repo {
@@ -181,4 +198,35 @@ resource "tfe_variable" "ignored" {
   lifecycle {
     ignore_changes = [value]
   }
+}
+
+# agent pool は workspace の定義から集めて作り、使う workspace だけに許可する。
+# agent token は state に残さないよう UI で発行し、1Password 経由で agent に渡す。
+resource "tfe_agent_pool" "this" {
+  for_each = toset(compact([for workspace in values(local.workspace_settings) : workspace.agent_pool]))
+
+  name                = each.key
+  organization        = tfe_organization.organization.name
+  organization_scoped = false
+}
+
+resource "tfe_agent_pool_allowed_workspaces" "this" {
+  for_each = tfe_agent_pool.this
+
+  agent_pool_id = each.value.id
+  allowed_workspace_ids = [
+    for name, workspace in local.workspace_settings :
+    tfe_workspace.this[name].id
+    if workspace.agent_pool == each.key
+  ]
+}
+
+resource "tfe_workspace_settings" "this" {
+  for_each = local.workspace_settings
+
+  workspace_id   = tfe_workspace.this[each.key].id
+  execution_mode = each.value.agent_pool == null ? "remote" : "agent"
+  agent_pool_id  = each.value.agent_pool == null ? null : tfe_agent_pool.this[each.value.agent_pool].id
+
+  depends_on = [tfe_agent_pool_allowed_workspaces.this]
 }
