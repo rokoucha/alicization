@@ -13,7 +13,7 @@ terraform {
     hostname     = "app.terraform.io"
     organization = "rokoucha"
     workspaces {
-      name = "aws"
+      name = "alicization-aws"
     }
   }
 }
