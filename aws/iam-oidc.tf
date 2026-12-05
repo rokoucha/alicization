@@ -41,8 +41,16 @@ data "aws_iam_policy_document" "tfc_assume_role" {
 
 resource "aws_iam_role" "tfc" {
   assume_role_policy = data.aws_iam_policy_document.tfc_assume_role.json
-  managed_policy_arns = [
-    "arn:aws:iam::aws:policy/AdministratorAccess"
-  ]
-  name = "alicization-tfc-iam-oidc-provider-role"
+  name               = "alicization-tfc-iam-oidc-provider-role"
+}
+
+resource "aws_iam_role_policy_attachment" "tfc_administrator_access" {
+  role       = aws_iam_role.tfc.name
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}
+
+# deprecated な managed_policy_arns から移行するため、既存のアタッチを取り込む。適用後に削除する。
+import {
+  to = aws_iam_role_policy_attachment.tfc_administrator_access
+  id = "alicization-tfc-iam-oidc-provider-role/arn:aws:iam::aws:policy/AdministratorAccess"
 }
