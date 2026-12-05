@@ -54,6 +54,7 @@ locals {
         }
       }
     }
+    # この workspace の名前は自分の run では変えられない（run 中の改名を TFC が拒否する）ので、改名するときは UI か API で行う
     alicization-terraform-cloud = {
       working_directory = "terraform-cloud"
       # .terraform-version を読んで全 workspace のバージョンを決めるため、その変更でも run する
