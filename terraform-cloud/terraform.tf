@@ -9,7 +9,7 @@ terraform {
     hostname     = "app.terraform.io"
     organization = "rokoucha"
     workspaces {
-      name = "terraform-cloud"
+      name = "alicization-terraform-cloud"
     }
   }
 
