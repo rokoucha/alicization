@@ -202,6 +202,12 @@ resource "tfe_variable" "ignored" {
 
 # agent pool は workspace の定義から集めて作り、使う workspace だけに許可する。
 # agent token は state に残さないよう UI で発行し、1Password 経由で agent に渡す。
+# agent token を発行するために UI で先に作った pool を取り込む
+import {
+  to = tfe_agent_pool.this["materia"]
+  id = "apool-PjfGzuvDY5t4T8hP"
+}
+
 resource "tfe_agent_pool" "this" {
   for_each = toset(compact([for workspace in values(local.workspace_settings) : workspace.agent_pool]))
 
