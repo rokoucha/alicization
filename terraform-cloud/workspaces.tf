@@ -48,10 +48,6 @@ locals {
           category  = "env"
           sensitive = true
         }
-        MIRAKURUN_MONITOR_AUTHORIZATION_HEADER = {
-          category  = "terraform"
-          sensitive = true
-        }
       }
     }
     # この workspace の名前は自分の run では変えられない（run 中の改名を TFC が拒否する）ので、改名するときは UI か API で行う
