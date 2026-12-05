@@ -2,29 +2,36 @@
 
 シンセサイズの秘技 «Synthesis Ritual»
 
-The CDKTF is dead, long live the OpenTofu.
+## Structure
+
+各ディレクトリが Terraform Cloud の workspace に対応する。
+
+- `aws/` — AWS Organizations, IAM Identity Center, Terraform Cloud 用 OIDC
+- `cloudflare/` — Cloudflare アカウントと DNS ゾーン
+- `mackerel/` — Mackerel の監視設定
+- `terraform-cloud/` — Terraform Cloud の organization / project / workspace 自体
 
 ## How to deploy
 
-master に push すると GitHub Actions によって自動でデプロイされる
-
-手動でデプロイする場合は
-
-- `pnpm i`
-- `pnpm cdktf provider get`
-- `pnpm cdktf diff`
-- `pnpm cdktf deploy`
-
-Terraform Cloud で実行されるので手元にクレデンシャルは不要
+main に push すると Terraform Cloud の VCS 連携で plan / apply される。
+実行は Terraform Cloud 上なので手元にクレデンシャルは不要。
 
 ## How to use terraform cli
 
-.env を埋める or AWS CLI でログインしておいて
+Terraform のバージョンは `.terraform-version` で固定している。
+Terraform Cloud の workspace もこのファイルを参照するので、バージョンを上げるときはここだけ変える。
 
-- `pnpm i`
-- `pnpm cdktf provider get`
-- `pnpm synth`
-- `terraform -chdir=cdktf.out/stacks/stack_name your_command_here`
+```sh
+terraform login
+terraform -chdir=cloudflare init
+terraform -chdir=cloudflare plan
+```
+
+provider を更新したら全プラットフォーム分の lock を取り直す。
+
+```sh
+terraform -chdir=<workspace> providers lock -platform=linux_amd64 -platform=darwin_arm64
+```
 
 ## License
 

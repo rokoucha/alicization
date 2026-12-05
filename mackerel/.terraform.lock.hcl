@@ -6,18 +6,7 @@ provider "registry.terraform.io/mackerelio-labs/mackerel" {
   constraints = "0.15.0"
   hashes = [
     "h1:+RC3Zvt6yEr20idG1L/0vud0nMIryhYUYvk3inOMhVE=",
-    "h1:+cRDLqCxtJN8j3b2lUk8ur4YSvwnMbKytahFfnyj7Rs=",
-    "h1:08LCjlYwzVFSRWWNu7kg/Qy4iiCCLqxyOQyAStvPidQ=",
-    "h1:8rIvWZW0duYwDfGc5b0Y9OtTmVfQKXmgoVpnoldN4NY=",
-    "h1:C4Ai8lZ2k3ERTpeVbodwsd/BYLV1U986cBEOG7Deydc=",
-    "h1:GKrxu9rWrwwgG+agYO4UXBPPNRWRsRBv1h3d3DK0Dks=",
-    "h1:Gp69A1s0WCTmxHglU463QWot0KdHDrhK5oyK0sFtQZ8=",
-    "h1:QET5QWg51yQ+VYGmodS8QuTb1xYoB24R5ow5ccTAOdU=",
-    "h1:XDEGsfUuy8hi6K718WSzSy4eW3YuPGZYqfxbvA9RygI=",
     "h1:g1JhOPou/H0MI/bbznUJAO2n12sYPV+z1XmjLP0iL4w=",
-    "h1:lKP4ydrJlfZAembxeB62DOA0sk+TBSoVwc7kf39wg/Y=",
-    "h1:leL4Y6XIgUgBlAaxHBScGAG0RsMgwzQQXQCx3IsJFPw=",
-    "h1:tMJUnWw/aWalkm/2AXo6qv9Rk2sun08BbbGzGbjbgAM=",
     "zh:174cd1f9870f87ca9a5c153091724f61a9ad4c15cfbac499a13048c97f7557b1",
     "zh:262503932bae76375c25f13799723a394ec1c10e5d83603929d76e11ce7faeb5",
     "zh:4e3f4e1c2ca2ca699a0290ff0e6661845d7e646cb3af69c20b052e7e2a1e3804",

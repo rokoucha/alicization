@@ -4,19 +4,43 @@ on:
   push:
     paths:
       - .github/workflows/ci.yml
+      - .terraform-version
       - "**/*.tf"
+      - "**/.terraform.lock.hcl"
 
 jobs:
   lint:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace:
+          - aws
+          - cloudflare
+          - mackerel
+          - terraform-cloud
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup OpenTofu
-        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+      - name: Read Terraform version
+        id: terraform-version
+        run: echo "version=$(cat .terraform-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          tofu_wrapper: false
+          terraform_version: ${{ steps.terraform-version.outputs.version }}
+          terraform_wrapper: false
 
       - name: Check HCL formatting
-        run: tofu fmt -check -recursive -diff
+        run: terraform fmt -check -diff
+        working-directory: ${{ matrix.workspace }}
+
+      - name: Init
+        run: terraform init -backend=false -input=false -lockfile=readonly
+        working-directory: ${{ matrix.workspace }}
+
+      - name: Validate
+        run: terraform validate
+        working-directory: ${{ matrix.workspace }}
