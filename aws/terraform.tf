@@ -2,7 +2,7 @@ terraform {
   required_providers {
     aws = {
       version = "6.75.0"
-      source  = "aws"
+      source  = "hashicorp/aws"
     }
     tls = {
       version = "4.4.2"

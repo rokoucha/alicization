@@ -1,7 +1,7 @@
 locals {
   github_app_installation_id = "ghain-xjmjBBumtkKgKZej"
   repository_identifier      = "rokoucha/alicization"
-  default_terraform_version  = "~> 1.14.0"
+  default_terraform_version  = trimspace(file("${path.module}/../.terraform-version"))
   discord_notification_triggers = [
     "run:errored",
     "run:needs_attention",
@@ -49,6 +49,8 @@ locals {
     }
     "terraform-cloud" = {
       terraform_version = local.default_terraform_version
+      # .terraform-version を読んで全 workspace のバージョンを決めるため、その変更でも run する
+      extra_trigger_patterns = ["/.terraform-version"]
       variables = {
         TFC_ORGANIZATION_EMAIL = {
           category             = "terraform"
@@ -99,6 +101,7 @@ resource "tfe_workspace" "this" {
   terraform_version = each.value.terraform_version
   working_directory = each.key
   auto_apply        = true
+  trigger_patterns  = concat(["/${each.key}/**/*"], try(each.value.extra_trigger_patterns, []))
 
   vcs_repo {
     github_app_installation_id = local.github_app_installation_id
