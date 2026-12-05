@@ -72,12 +72,10 @@ locals {
       }
     }
     # TrueNAS (kalium) は LAN 内にあるので materia の agent で run する。
-    # push だけで dataset が destroy されないよう、apply は手動で確認する。
     potash = {
       repository        = "rokoucha/potash"
       working_directory = ""
       agent_pool        = "materia"
-      auto_apply        = false
       variables = {
         TRUENAS_API_KEY = {
           category  = "env"
@@ -88,7 +86,7 @@ locals {
   }
 
   # try() は属性名の書き間違いを黙って既定値にしてしまうので、未知の属性は tfe_workspace の precondition で弾く
-  workspace_attributes = ["repository", "terraform_version", "working_directory", "extra_trigger_patterns", "agent_pool", "auto_apply", "variables"]
+  workspace_attributes = ["repository", "terraform_version", "working_directory", "extra_trigger_patterns", "agent_pool", "variables"]
   variable_attributes  = ["category", "value", "sensitive", "ignore_value_changes"]
 
   workspace_settings = {
@@ -97,7 +95,6 @@ locals {
       repository        = try(workspace.repository, local.default_repository)
       terraform_version = try(workspace.terraform_version, local.default_terraform_version)
       agent_pool        = try(workspace.agent_pool, null)
-      auto_apply        = try(workspace.auto_apply, true)
       working_directory = workspace.working_directory
       trigger_patterns = concat(
         [workspace.working_directory == "" ? "/**/*" : "/${workspace.working_directory}/**/*"],
@@ -138,7 +135,7 @@ resource "tfe_workspace" "this" {
   queue_all_runs    = false
   terraform_version = each.value.terraform_version
   working_directory = each.value.working_directory
-  auto_apply        = each.value.auto_apply
+  auto_apply        = true
   trigger_patterns  = each.value.trigger_patterns
 
   vcs_repo {
