@@ -2,7 +2,9 @@
 locals {
   # スタックごとに Namespace を分け、自分の state しか触れないようにする。
   burrito_stacks = {
-    potash = { state_prefix = "potash" }
+    cloudflare = { state_prefix = "alicization/cloudflare" }
+    mackerel   = { state_prefix = "alicization/mackerel" }
+    potash     = { state_prefix = "potash" }
   }
 
   burrito_roles = merge(
