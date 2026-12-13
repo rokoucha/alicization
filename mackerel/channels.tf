@@ -5,6 +5,7 @@ resource "mackerel_channel" "discord" {
     events = [
       "alert"
     ]
-    url = var.WATCHDOGS_WEBHOOK_URL
+    # Discord accepts Slack messages only on this path.
+    url = "${var.WATCHDOGS_WEBHOOK_URL}/slack"
   }
 }
