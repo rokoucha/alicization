@@ -1,7 +1,8 @@
 # materia の Burrito が使う role とバケット。
 locals {
-  # スタックごとに Namespace を分け、自分の state しか触れないようにする。
+  # スタックごとに Namespace を分け、自分の state しか触れないようにする。aws だけは下で管理者にする。
   burrito_stacks = {
+    aws        = { state_prefix = "alicization/aws" }
     cloudflare = { state_prefix = "alicization/cloudflare" }
     mackerel   = { state_prefix = "alicization/mackerel" }
     potash     = { state_prefix = "potash" }
@@ -73,6 +74,14 @@ resource "aws_iam_role_policy" "burrito_state" {
   name   = "state"
   role   = aws_iam_role.burrito[each.key].id
   policy = data.aws_iam_policy_document.burrito_state[each.key].json
+}
+
+# IAM を書ける時点で管理者になれるので、権限を絞っても守りにならない。
+# この role には、materia を操作できる者、alicization か materia の main に書ける者、
+# 下の rokoucha-burrito と materia-oidc.tf のバケットに書ける者がなれる。
+resource "aws_iam_role_policy_attachment" "burrito_aws_admin" {
+  role       = aws_iam_role.burrito["aws"].name
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
 
 # plan の結果、ログ、リポジトリの写し。秘密が入りうるので state と同じく非公開にする。

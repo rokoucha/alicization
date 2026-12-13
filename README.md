@@ -15,21 +15,25 @@ state には webhook URL などの秘密も入る。旧版も同じ扱いにす�
 
 ## How to deploy
 
-手元から [OpenTofu](https://opentofu.org/) で apply する。main に push しても何も適用されない。
+main にマージすると、materia の Burrito が5分ほどで plan し、そのまま [OpenTofu](https://opentofu.org/) で apply する。途中に承認はない。
+24時間ごとにも plan と apply をするので、ここで管理しているものは、画面や手元で変えても main の内容に戻る。画面で新しく作ったものは見つけられない。失敗と、直らない差分は Mackerel が知らせる。
 OpenTofu のバージョンは `.opentofu-version` で固定している。
+
+マージする前に、手元で plan を見る。
 
 ```sh
 export AWS_PROFILE=rokoucha-sso-admin
 aws sso login
 tofu -chdir=<stack> init
-tofu -chdir=<stack> plan -out=tfplan
-tofu -chdir=<stack> apply tfplan
+tofu -chdir=<stack> plan
 ```
 
 AWS の認証は state の読み書きのため、どのスタックでも要る。ほかに次の環境変数を渡す。
 
 - `cloudflare/`: `CLOUDFLARE_API_TOKEN`
 - `mackerel/`: `MACKEREL_API_KEY`, `TF_VAR_WATCHDOGS_WEBHOOK_URL`
+
+Burrito が動かないときは、手元で apply してから同じ変更を main に入れる。
 
 provider は版を完全に固定する。更新したら全プラットフォーム分の lock を取り直す。
 

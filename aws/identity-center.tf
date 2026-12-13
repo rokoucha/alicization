@@ -17,6 +17,11 @@ resource "aws_ssoadmin_permission_set" "this" {
   instance_arn     = local.sso_instance_arn
   name             = each.key
   session_duration = "PT8H"
+
+  # 手元の管理者権限はここから来る。Burrito も同時に止まると root でしか戻せない。
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_ssoadmin_managed_policy_attachment" "this" {
@@ -25,6 +30,10 @@ resource "aws_ssoadmin_managed_policy_attachment" "this" {
   instance_arn       = local.sso_instance_arn
   managed_policy_arn = each.value.managed_policy_arn
   permission_set_arn = aws_ssoadmin_permission_set.this[each.key].arn
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_identitystore_group" "admin" {

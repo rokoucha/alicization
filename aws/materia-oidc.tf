@@ -1,6 +1,6 @@
 # materia の ServiceAccount が長期の鍵なしで AWS を使うための信頼設定。
 # kube-apiserver は LAN 内にあって AWS から鍵を取りに来られないので、公開鍵だけをここで公開する。
-# このバケットに書ける者は下のすべての role になれる。aws/ の手元 apply 以外に書き込みを許可しない。
+# このバケットに書ける者は下のすべての role になれる。aws/ の apply 以外で書き込まない。PowerUserAccess でも書けるので、管理者でない人には割り当てない。
 locals {
   materia_issuer = "https://${aws_s3_bucket.materia_oidc.bucket_regional_domain_name}"
 
@@ -70,4 +70,8 @@ resource "aws_iam_openid_connect_provider" "materia" {
   client_id_list = ["sts.amazonaws.com"]
 
   depends_on = [aws_s3_bucket_policy.materia_oidc, aws_s3_object.materia_oidc]
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
