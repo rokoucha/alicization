@@ -61,7 +61,7 @@ locals {
 # Burrito tries a run 4 times, or 3 if it first had to wait for another stack, and keeps the pods of the latest run only.
 # Its own layer status stays "success" when a plan fails after an earlier success.
 resource "mackerel_monitor" "materia_burrito_failure" {
-  name = "{{exported_namespace}} の plan 失敗"
+  name = "{{exported_namespace}} の失敗"
   query {
     query    = "sum by (exported_namespace) (kube_pod_status_phase{${local.burrito_stack}, phase=\"Failed\"})"
     legend   = "{{exported_namespace}}"
@@ -72,7 +72,7 @@ resource "mackerel_monitor" "materia_burrito_failure" {
 
 # Either Burrito has not reported the stack for 15m, or a runner pod has been pending for 10m, as with a missing Secret.
 resource "mackerel_monitor" "materia_burrito_stalled" {
-  name = "{{exported_namespace}} の plan 停止"
+  name = "{{exported_namespace}} の停止"
   query {
     query = join(" or ", [
       "(sum by (exported_namespace) (kube_namespace_status_phase{${local.burrito_stack}, phase=\"Active\"}) unless sum by (exported_namespace) (count_over_time(burrito_terraform_layer_status[15m])))",
