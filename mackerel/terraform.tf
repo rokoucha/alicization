@@ -5,12 +5,11 @@ terraform {
       source  = "mackerelio-labs/mackerel"
     }
   }
-  cloud {
-    hostname     = "app.terraform.io"
-    organization = "rokoucha"
-    workspaces {
-      name = "alicization-mackerel"
-    }
+  backend "s3" {
+    bucket       = "rokoucha-tfstate"
+    key          = "alicization/mackerel/terraform.tfstate"
+    region       = "ap-northeast-1"
+    encrypt      = true
+    use_lockfile = true
   }
-
 }

@@ -3,4 +3,8 @@ resource "cloudflare_zone" "noa_pp_ua" {
     id = cloudflare_account.account.id
   }
   name = "noa.pp.ua"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }

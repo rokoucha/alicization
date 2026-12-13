@@ -3,6 +3,10 @@ resource "cloudflare_zone" "sayn_wittgenstein" {
     id = cloudflare_account.account.id
   }
   name = "sayn-wittgenste.in"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # メールを送受信しないドメインとして、なりすましと暗黙の MX（apex の A/AAAA）への配送を防ぐ

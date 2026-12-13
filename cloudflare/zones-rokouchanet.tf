@@ -3,6 +3,10 @@ resource "cloudflare_zone" "rokoucha_net" {
     id = cloudflare_account.account.id
   }
   name = "rokoucha.net"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "cloudflare_dns_record" "rokoucha_net_cname_dkim" {

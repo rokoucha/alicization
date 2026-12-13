@@ -27,10 +27,11 @@ resource "mackerel_monitor" "materia_imagepull_error" {
 resource "mackerel_monitor" "materia_tempo_blocklist" {
   name = "Materia Tempo blocklist"
   query {
-    query    = <<-PROMQL
-      (sum(increase({__name__=~"tempodb_blocklist_tenant_index_errors(_total)?"}[15m])) or vector(0))
-      + ((vector(1) unless (sum(increase(tempodb_blocklist_polls[15m])) > 0)) or vector(0))
-    PROMQL
+    # Mackerel stores the query on one line. A newline here would replace the monitor on every apply.
+    query = join(" + ", [
+      "(sum(increase({__name__=~\"tempodb_blocklist_tenant_index_errors(_total)?\"}[15m])) or vector(0))",
+      "((vector(1) unless (sum(increase(tempodb_blocklist_polls[15m])) > 0)) or vector(0))",
+    ])
     legend   = "Tempo index errors or stalled polling"
     operator = ">"
     critical = "0"
