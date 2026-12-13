@@ -22,3 +22,17 @@ resource "mackerel_monitor" "materia_imagepull_error" {
     critical = "0"
   }
 }
+
+# Tempo polls every 5m. A failed tenant poll can still advance the poll count.
+resource "mackerel_monitor" "materia_tempo_blocklist" {
+  name = "Materia Tempo blocklist"
+  query {
+    query    = <<-PROMQL
+      (sum(increase({__name__=~"tempodb_blocklist_tenant_index_errors(_total)?"}[15m])) or vector(0))
+      + ((vector(1) unless (sum(increase(tempodb_blocklist_polls[15m])) > 0)) or vector(0))
+    PROMQL
+    legend   = "Tempo index errors or stalled polling"
+    operator = ">"
+    critical = "0"
+  }
+}
