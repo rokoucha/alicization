@@ -3,6 +3,10 @@ resource "cloudflare_zone" "ggrel_net" {
     id = cloudflare_account.account.id
   }
   name = "ggrel.net"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "cloudflare_dns_record" "ggrel_net_caa_issue" {

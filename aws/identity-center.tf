@@ -41,4 +41,8 @@ resource "aws_ssoadmin_account_assignment" "admin" {
   principal_type     = "GROUP"
   target_id          = aws_organizations_account.rokoucha.id
   target_type        = "AWS_ACCOUNT"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }

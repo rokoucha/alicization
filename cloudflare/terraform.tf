@@ -5,12 +5,11 @@ terraform {
       source  = "cloudflare/cloudflare"
     }
   }
-  cloud {
-    hostname     = "app.terraform.io"
-    organization = "rokoucha"
-    workspaces {
-      name = "alicization-cloudflare"
-    }
+  backend "s3" {
+    bucket       = "rokoucha-tfstate"
+    key          = "alicization/cloudflare/terraform.tfstate"
+    region       = "ap-northeast-1"
+    encrypt      = true
+    use_lockfile = true
   }
-
 }
