@@ -23,21 +23,6 @@ resource "mackerel_monitor" "materia_imagepull_error" {
   }
 }
 
-# Tempo polls every 5m. A failed tenant poll can still advance the poll count.
-resource "mackerel_monitor" "materia_tempo_blocklist" {
-  name = "Materia Tempo blocklist"
-  query {
-    # Mackerel stores the query on one line. A newline here would replace the monitor on every apply.
-    query = join(" + ", [
-      "(sum(increase({__name__=~\"tempodb_blocklist_tenant_index_errors(_total)?\"}[15m])) or vector(0))",
-      "((vector(1) unless (sum(increase(tempodb_blocklist_polls[15m])) > 0)) or vector(0))",
-    ])
-    legend   = "Tempo index errors or stalled polling"
-    operator = ">"
-    critical = "0"
-  }
-}
-
 # A layer is briefly "warning" while each plan starts, so look at most of the last 15m.
 resource "mackerel_monitor" "materia_burrito_drift" {
   name = "Burrito {{layer_name}} の差分"
