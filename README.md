@@ -15,7 +15,7 @@ state には webhook URL などの秘密も入る。旧版も同じ扱いにす�
 
 ## How to deploy
 
-main にマージすると、materia の Burrito が5分ほどで plan し、そのまま [OpenTofu](https://opentofu.org/) で apply する。途中に承認はない。
+main にマージすると、materia の Burrito がすぐに plan し（GitHub の webhook が届かなければ5分ほど）、そのまま [OpenTofu](https://opentofu.org/) で apply する。途中に承認はない。
 24時間ごとにも plan と apply をするので、ここで管理しているものは、画面や手元で変えても main の内容に戻る。画面で新しく作ったものは見つけられない。失敗と、直らない差分は Mackerel が知らせる。
 OpenTofu のバージョンは `.opentofu-version` で固定している。
 
